@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Fluida Statis & Hukum Pascal</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; }
+        .container { min-height: 100vh; background: linear-gradient(to bottom right, #dbeafe, #e0e7ff); padding: 1rem; }
+        .card { background: white; border-radius: 1rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); padding: 2rem; max-width: 28rem; margin: 0 auto; }
+        .card-wide { max-width: 56rem; }
+        .icon-circle { width: 4rem; height: 4rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; }
+        .icon-circle.blue { background: #dbeafe; color: #4f46e5; }
+        .icon-circle.green { background: #dcfce7; color: #16a34a; }
+        .title { font-size: 1.5rem; font-weight: 700; color: #1f2937; text-align: center; margin-bottom: 0.5rem; }
+        .subtitle { color: #6b7280; font-size: 0.875rem; text-align: center; }
+        .input-group { margin-bottom: 1rem; }
+        .label { display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.5rem; }
+        .input { width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem; }
+        .input:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+        .btn { width: 100%; padding: 0.75rem 1.5rem; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer; font-size: 1rem; transition: all 0.2s; }
+        .btn:disabled { background: #d1d5db; cursor: not-allowed; }
+        .btn-primary { background: #4f46e5; color: white; }
+        .btn-primary:hover:not(:disabled) { background: #4338ca; }
+        .btn-green { background: #16a34a; color: white; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+        .btn-green:hover { background: #15803d; }
+        .btn-secondary { background: white; border: 2px solid #d1d5db; color: #374151; }
+        .btn-secondary:hover { background: #f9fafb; }
+        .info-box { margin-top: 1.5rem; padding: 1rem; background: #dbeafe; border-radius: 0.5rem; }
+        .info-box p { font-size: 0.875rem; color: #374151; line-height: 1.6; }
+        .header { background: #4f46e5; padding: 1.5rem; color: white; border-radius: 1rem 1rem 0 0; }
+        .header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .header p { color: #c7d2fe; }
+        .progress-bar { padding: 0.5rem; background: #f3f4f6; }
+        .progress-track { height: 0.5rem; background: #d1d5db; border-radius: 9999px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #4f46e5; transition: width 0.3s; }
+        .progress-text { text-align: center; font-size: 0.875rem; color: #6b7280; margin-top: 0.5rem; }
+        .content { padding: 2rem; }
+        .question { font-size: 1.25rem; font-weight: 600; color: #1f2937; margin-bottom: 1rem; }
+        .options { display: flex; flex-direction: column; gap: 0.75rem; }
+        .option { width: 100%; text-align: left; padding: 1rem; border: 2px solid #d1d5db; border-radius: 0.5rem; background: white; cursor: pointer; transition: all 0.2s; }
+        .option:hover { border-color: #818cf8; }
+        .option.selected { border-color: #4f46e5; background: #eef2ff; }
+        .option-label { font-weight: 500; color: #374151; }
+        .button-group { display: flex; gap: 0.75rem; }
+        .button-group .btn { flex: 1; }
+        .status-box { margin-top: 1.5rem; padding: 1rem; background: #fef3c7; border-radius: 0.5rem; }
+        .status-box p { font-size: 0.875rem; color: #374151; }
+        .score-card { background: #eef2ff; border-radius: 0.5rem; padding: 1.5rem; margin: 1.5rem 0; }
+        .score-card p { font-size: 1.125rem; color: #374151; margin-bottom: 0.25rem; }
+        .score-value { font-size: 3rem; font-weight: 700; color: #4f46e5; margin: 0.5rem 0; }
+        .explanation { margin-top: 1.5rem; }
+        .explanation-item { border-bottom: 1px solid #e5e7eb; padding-bottom: 1.5rem; margin-bottom: 1.5rem; }
+        .explanation-header { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; }
+        .explanation-icon { flex-shrink: 0; margin-top: 0.25rem; }
+        .explanation-body { flex: 1; }
+        .explanation-question { font-weight: 600; color: #1f2937; margin-bottom: 0.5rem; }
+        .explanation-options { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.75rem; }
+        .explanation-option { padding: 0.5rem; border-radius: 0.25rem; }
+        .explanation-option.correct { background: #dcfce7; border: 1px solid #86efac; }
+        .explanation-option.wrong { background: #fee2e2; border: 1px solid #fca5a5; }
+        .explanation-option.neutral { background: #f9fafb; }
+        .explanation-badge { margin-left: 0.5rem; font-weight: 600; }
+        .explanation-badge.correct { color: #15803d; }
+        .explanation-badge.wrong { color: #b91c1c; }
+        .explanation-text { background: #dbeafe; padding: 0.75rem; border-radius: 0.5rem; font-size: 0.875rem; color: #374151; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const CheckCircle = () => (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{color: '#16a34a'}}>
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+        );
+
+        const XCircle = () => (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{color: '#dc2626'}}>
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+        );
+
+        const Send = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+        );
+
+        const BookOpen = () => (
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+        );
+
+        const Award = () => (
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="8" r="7"></circle>
+                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+            </svg>
+        );
+
+        const QuizFluida = () => {
+            const [currentQuestion, setCurrentQuestion] = useState(0);
+            const [answers, setAnswers] = useState({});
+            const [showResult, setShowResult] = useState(false);
+            const [studentName, setStudentName] = useState('');
+            const [studentId, setStudentId] = useState('');
+            const [showNameForm, setShowNameForm] = useState(true);
+
+            const questions = [
+                {
+                    id: 1,
+                    question: "Suatu benda bermassa 2 kg dan volume 0,001 m³. Massa jenis benda tersebut adalah...",
+                    options: [
+                        "200 kg/m³",
+                        "500 kg/m³",
+                        "1000 kg/m³",
+                        "2000 kg/m³",
+                        "5000 kg/m³"
+                    ],
+                    correct: 3,
+                    explanation: "ρ = m/V = 2 kg / 0,001 m³ = 2000 kg/m³"
+                },
+                {
+                    id: 2,
+                    question: "Sebuah bejana diisi air setinggi 50 cm. Jika massa jenis air 1000 kg/m³ dan g = 10 m/s², maka tekanan hidrostatis di dasar bejana adalah...",
+                    options: ["2500 Pa", "5000 Pa", "7500 Pa", "10000 Pa", "12500 Pa"],
+                    correct: 1,
+                    explanation: "Ph = ρ.g.h = 1000 × 10 × 0,5 = 5000 Pa"
+                },
+                {
+                    id: 3,
+                    question: "Hukum pokok hidrostatis menyatakan bahwa...",
+                    options: [
+                        "tekanan berbanding lurus dengan kedalaman",
+                        "semua titik pada bidang datar dalam zat cair memiliki tekanan yang sama",
+                        "tekanan berbanding terbalik dengan luas permukaan",
+                        "tekanan dalam zat cair selalu konstan",
+                        "tekanan hanya tergantung pada massa jenis"
+                    ],
+                    correct: 1,
+                    explanation: "Hukum pokok hidrostatis: semua titik pada bidang datar di dalam zat cair memiliki tekanan yang sama"
+                },
+                {
+                    id: 4,
+                    question: "Pipa U berisi air (ρ = 1000 kg/m³) setinggi 10 cm dan minyak setinggi 15 cm. Massa jenis minyak adalah...",
+                    options: [
+                        "500 kg/m³",
+                        "667 kg/m³",
+                        "750 kg/m³",
+                        "850 kg/m³",
+                        "1000 kg/m³"
+                    ],
+                    correct: 1,
+                    explanation: "ρ(minyak) × h(minyak) = ρ(air) × h(air) → ρ(minyak) = (1000 × 10)/15 = 667 kg/m³"
+                },
+                {
+                    id: 5,
+                    question: "Hukum Pascal menyatakan bahwa...",
+                    options: [
+                        "tekanan dalam ruang tertutup diteruskan sama besar ke segala arah",
+                        "fluida mengalir dari tekanan tinggi ke rendah",
+                        "benda dalam fluida mendapat gaya ke atas",
+                        "tekanan berbanding lurus dengan kedalaman",
+                        "fluida tidak dapat dimampatkan"
+                    ],
+                    correct: 0,
+                    explanation: "Hukum Pascal: tekanan yang diberikan dalam ruang tertutup diteruskan sama besar ke segala arah"
+                },
+                {
+                    id: 6,
+                    question: "Dongkrak hidrolik memiliki pengisap kecil dengan luas 10 cm² dan pengisap besar 100 cm². Jika gaya pada pengisap kecil 50 N, maka gaya yang dihasilkan pengisap besar adalah...",
+                    options: ["100 N", "250 N", "500 N", "750 N", "1000 N"],
+                    correct: 2,
+                    explanation: "F₂ = (A₂/A₁) × F₁ = (100/10) × 50 = 500 N"
+                },
+                {
+                    id: 7,
+                    question: "Tekanan hidrostatis pada kedalaman tertentu tidak bergantung pada...",
+                    options: [
+                        "massa jenis zat cair",
+                        "percepatan gravitasi",
+                        "kedalaman dari permukaan",
+                        "bentuk wadah",
+                        "massa total zat cair"
+                    ],
+                    correct: 3,
+                    explanation: "Tekanan hidrostatis (Ph = ρ.g.h) tidak bergantung pada bentuk wadah, hanya pada massa jenis, gravitasi, dan kedalaman"
+                },
+                {
+                    id: 8,
+                    question: "Sebuah mobil dengan berat 20.000 N akan diangkat dengan dongkrak hidrolik. Jika diameter pengisap besar 50 cm dan pengisap kecil 10 cm, maka gaya yang harus diberikan adalah...",
+                    options: ["400 N", "600 N", "800 N", "1000 N", "1200 N"],
+                    correct: 2,
+                    explanation: "F₁ = (d₁/d₂)² × F₂ = (10/50)² × 20000 = (1/25) × 20000 = 800 N"
+                },
+                {
+                    id: 9,
+                    question: "Di dalam sebuah bejana terdapat dua zat cair yang tidak bercampur. Jika tekanan di titik A (dalam zat cair pertama) sama dengan tekanan di titik B (dalam zat cair kedua) yang berada pada garis horizontal yang sama, maka...",
+                    options: [
+                        "massa jenis kedua zat cair pasti sama",
+                        "ketinggian kedua zat cair dari dasar pasti sama",
+                        "ρ₁.h₁ = ρ₂.h₂",
+                        "volume kedua zat cair pasti sama",
+                        "massa kedua zat cair pasti sama"
+                    ],
+                    correct: 2,
+                    explanation: "Berdasarkan hukum pokok hidrostatis pada dua zat cair berbeda: ρ₁.g.h₁ = ρ₂.g.h₂, maka ρ₁.h₁ = ρ₂.h₂"
+                },
+                {
+                    id: 10,
+                    question: "Aplikasi prinsip Pascal dapat ditemukan pada...",
+                    options: [
+                        "kapal selam",
+                        "hidrometer",
+                        "rem hidrolik",
+                        "balon udara",
+                        "galangan kapal"
+                    ],
+                    correct: 2,
+                    explanation: "Rem hidrolik merupakan penerapan hukum Pascal, dimana tekanan pada pedal rem diteruskan ke seluruh sistem rem"
+                }
+            ];
+
+            const handleStartQuiz = () => {
+                if (studentName.trim() && studentId.trim()) {
+                    setShowNameForm(false);
+                }
+            };
+
+            const handleAnswer = (questionIndex, optionIndex) => {
+                setAnswers({ ...answers, [questionIndex]: optionIndex });
+            };
+
+            const calculateScore = () => {
+                let correct = 0;
+                questions.forEach((q, index) => {
+                    if (answers[index] === q.correct) correct++;
+                });
+                return (correct / questions.length) * 100;
+            };
+
+            const handleSubmit = () => {
+                setShowResult(true);
+            };
+
+            const sendToWhatsApp = () => {
+                const score = calculateScore();
+                const correctAnswers = questions.filter((q, i) => answers[i] === q.correct).length;
+                
+                const message = encodeURIComponent(
+                    `*HASIL QUIZ FLUIDA STATIS & HUKUM PASCAL*\n\n` +
+                    `Nama: ${studentName}\n` +
+                    `NIM/ID: ${studentId}\n` +
+                    `Nilai: ${score.toFixed(2)}\n` +
+                    `Benar: ${correctAnswers}/${questions.length}\n\n` +
+                    `Terima kasih telah mengerjakan quiz!`
+                );
+                
+                window.open(`https://wa.me/6281253573682?text=${message}`, '_blank');
+            };
+
+            if (showNameForm) {
+                return (
+                    <div className="container" style={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                        <div className="card">
+                            <div style={{textAlign: 'center', marginBottom: '1.5rem'}}>
+                                <div className="icon-circle blue">
+                                    <BookOpen />
+                                </div>
+                                <h1 className="title">Quiz Fluida Statis & Hukum Pascal</h1>
+                                <p className="subtitle">Masukkan identitas Anda untuk memulai</p>
+                            </div>
+                            
+                            <div>
+                                <div className="input-group">
+                                    <label className="label">Nama Lengkap</label>
+                                    <input
+                                        type="text"
+                                        className="input"
+                                        value={studentName}
+                                        onChange={(e) => setStudentName(e.target.value)}
+                                        placeholder="Masukkan nama lengkap"
+                                    />
+                                </div>
+                                
+                                <div className="input-group">
+                                    <label className="label">NIM / ID Mahasiswa</label>
+                                    <input
+                                        type="text"
+                                        className="input"
+                                        value={studentId}
+                                        onChange={(e) => setStudentId(e.target.value)}
+                                        placeholder="Masukkan NIM/ID"
+                                    />
+                                </div>
+                                
+                                <button
+                                    onClick={handleStartQuiz}
+                                    disabled={!studentName.trim() || !studentId.trim()}
+                                    className="btn btn-primary"
+                                >
+                                    Mulai Quiz
+                                </button>
+                            </div>
+                            
+                            <div className="info-box">
+                                <p>
+                                    <strong>Info Quiz:</strong><br />
+                                    • 10 soal pilihan ganda<br />
+                                    • Materi: Massa Jenis, Tekanan Hidrostatis, Hukum Pascal<br />
+                                    • Hasil otomatis terkirim ke dosen<br />
+                                    • Nilai langsung keluar setelah selesai
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (showResult) {
+                const score = calculateScore();
+                const correctAnswers = questions.filter((q, i) => answers[i] === q.correct).length;
+                
+                return (
+                    <div className="container">
+                        <div className="card-wide" style={{margin: '0 auto'}}>
+                            <div className="card" style={{marginBottom: '1.5rem'}}>
+                                <div style={{textAlign: 'center'}}>
+                                    <div className="icon-circle green">
+                                        <Award />
+                                    </div>
+                                    <h2 className="title" style={{fontSize: '2rem'}}>Quiz Selesai!</h2>
+                                    <div className="score-card">
+                                        <p>Nama: <strong>{studentName}</strong></p>
+                                        <p>NIM: <strong>{studentId}</strong></p>
+                                        <div className="score-value">{score.toFixed(2)}</div>
+                                        <p>Jawaban Benar: {correctAnswers} dari {questions.length} soal</p>
+                                    </div>
+                                </div>
+
+                                <button onClick={sendToWhatsApp} className="btn btn-green">
+                                    <Send />
+                                    Kirim Hasil ke Dosen via WhatsApp
+                                </button>
+                            </div>
+
+                            <div className="card">
+                                <h3 style={{fontSize: '1.5rem', fontWeight: '700', color: '#1f2937', marginBottom: '1.5rem'}}>
+                                    Pembahasan Soal
+                                </h3>
+                                <div className="explanation">
+                                    {questions.map((q, index) => {
+                                        const isCorrect = answers[index] === q.correct;
+                                        return (
+                                            <div key={q.id} className="explanation-item">
+                                                <div className="explanation-header">
+                                                    <div className="explanation-icon">
+                                                        {isCorrect ? <CheckCircle /> : <XCircle />}
+                                                    </div>
+                                                    <div className="explanation-body">
+                                                        <p className="explanation-question">
+                                                            {index + 1}. {q.question}
+                                                        </p>
+                                                        <div className="explanation-options">
+                                                            {q.options.map((opt, optIndex) => (
+                                                                <div
+                                                                    key={optIndex}
+                                                                    className={`explanation-option ${
+                                                                        optIndex === q.correct
+                                                                            ? 'correct'
+                                                                            : answers[index] === optIndex
+                                                                            ? 'wrong'
+                                                                            : 'neutral'
+                                                                    }`}
+                                                                >
+                                                                    {String.fromCharCode(97 + optIndex)}. {opt}
+                                                                    {optIndex === q.correct && (
+                                                                        <span className="explanation-badge correct">✓ Benar</span>
+                                                                    )}
+                                                                    {answers[index] === optIndex && optIndex !== q.correct && (
+                                                                        <span className="explanation-badge wrong">✗ Jawaban Anda</span>
+                                                                    )}
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                        <div className="explanation-text">
+                                                            <strong>Pembahasan:</strong> {q.explanation}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+
+            return (
+                <div className="container">
+                    <div className="card-wide" style={{margin: '0 auto'}}>
+                        <div className="card" style={{padding: 0, overflow: 'hidden'}}>
+                            <div className="header">
+                                <h1>Quiz Fluida Statis & Hukum Pascal</h1>
+                                <p>{studentName} ({studentId})</p>
+                            </div>
+
+                            <div className="progress-bar">
+                                <div className="progress-track">
+                                    <div className="progress-fill" style={{ width: `${progress}%` }} />
+                                </div>
+                                <p className="progress-text">
+                                    Soal {currentQuestion + 1} dari {questions.length}
+                                </p>
+                            </div>
+
+                            <div className="content">
+                                <div style={{marginBottom: '1.5rem'}}>
+                                    <h2 className="question">{questions[currentQuestion].question}</h2>
+
+                                    <div className="options">
+                                        {questions[currentQuestion].options.map((option, index) => (
+                                            <button
+                                                key={index}
+                                                onClick={() => handleAnswer(currentQuestion, index)}
+                                                className={`option ${answers[currentQuestion] === index ? 'selected' : ''}`}
+                                            >
+                                                <span className="option-label">
+                                                    {String.fromCharCode(97 + index)}.
+                                                </span>{' '}
+                                                {option}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="button-group">
+                                    {currentQuestion > 0 && (
+                                        <button
+                                            onClick={() => setCurrentQuestion(currentQuestion - 1)}
+                                            className="btn btn-secondary"
+                                        >
+                                            Sebelumnya
+                                        </button>
+                                    )}
+                                    
+                                    {currentQuestion < questions.length - 1 ? (
+                                        <button
+                                            onClick={() => setCurrentQuestion(currentQuestion + 1)}
+                                            disabled={answers[currentQuestion] === undefined}
+                                            className="btn btn-primary"
+                                        >
+                                            Selanjutnya
+                                        </button>
+                                    ) : (
+                                        <button
+                                            onClick={handleSubmit}
+                                            disabled={Object.keys(answers).length !== questions.length}
+                                            className="btn btn-green"
+                                        >
+                                            Selesai & Lihat Nilai
+                                        </button>
+                                    )}
+                                </div>
+
+                                <div className="status-box">
+                                    <p>
+                                        <strong>Jawaban tersimpan:</strong> {Object.keys(answers).length} dari {questions.length} soal
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<QuizFluida />, document.getElementById('root'));
+    </script>
+</body>
+</html>
